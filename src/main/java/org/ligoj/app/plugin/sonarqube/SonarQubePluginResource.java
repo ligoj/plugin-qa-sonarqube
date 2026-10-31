@@ -557,6 +557,10 @@ public class SonarQubePluginResource extends AbstractToolPluginResource implemen
 			log.info("Invalid SonarQube role mapping: {}", e.getOriginalMessage());
 			throw new ValidationJsonException(PARAMETER_ROLES, "sonar-roles-json");
 		}
+		if (roles == null) {
+			// The JSON literal "null" is read without error
+			throw new ValidationJsonException(PARAMETER_ROLES, "sonar-roles-json");
+		}
 		roles.forEach((group, permissions) -> {
 			if (StringUtils.isBlank(group) || permissions == null || permissions.isEmpty()) {
 				throw new ValidationJsonException(PARAMETER_ROLES, "sonar-roles-json");

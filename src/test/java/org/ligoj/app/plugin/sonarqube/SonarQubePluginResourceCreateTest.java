@@ -215,7 +215,7 @@ class SonarQubePluginResourceCreateTest extends AbstractServerTest {
 	@Test
 	void createInvalidRoles() {
 		httpServer.start();
-		for (final var roles : List.of("[\"admin\"]", "{\"dev\": \"user\"}", "{\"dev\": []}", "{\" \": [\"user\"]}", "{oops")) {
+		for (final var roles : List.of("[\"admin\"]", "{\"dev\": \"user\"}", "{\"dev\": []}", "{\" \": [\"user\"]}", "{oops", "null", "{\"dev\": null}")) {
 			setParameter(SonarQubePluginResource.PARAMETER_ROLES, roles);
 			MatcherUtil.assertThrows(Assertions.assertThrows(ValidationJsonException.class, () -> resource.create(subscription)),
 					SonarQubePluginResource.PARAMETER_ROLES, "sonar-roles-json");
