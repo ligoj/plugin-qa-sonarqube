@@ -130,7 +130,7 @@ class SonarQubeTemplates {
 		final var entity = response.getEntity();
 		if (entity != null) {
 			try {
-				request.setResponse(EntityUtils.toString(entity, StandardCharsets.UTF_8));
+				request.setResponse(EntityUtils.toString(entity, StandardCharsets.UTF_8, Integer.MAX_VALUE));
 			} catch (final ParseException | IOException e) {
 				log.warn("Unreadable SonarQube response of {} {}", request.getMethod(), CurlProcessor.toLogUrl(request.getUrl()));
 			}
