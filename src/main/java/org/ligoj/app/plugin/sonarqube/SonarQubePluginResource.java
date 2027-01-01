@@ -133,8 +133,7 @@ public class SonarQubePluginResource extends AbstractToolPluginResource implemen
 	/**
 	 * Version utilities for compare.
 	 */
-	@Autowired
-	protected VersionUtils versionUtils;
+	protected VersionUtils versionUtils = new SonarQubeVersionUtils();
 
 	@Value("${sonar.jira.url:https://sonarsource.atlassian.net}")
 	protected String versionServer;

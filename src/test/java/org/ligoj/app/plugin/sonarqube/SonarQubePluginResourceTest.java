@@ -5,6 +5,7 @@ package org.ligoj.app.plugin.sonarqube;
 
 import jakarta.transaction.Transactional;
 import org.apache.commons.io.IOUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.hc.core5.http.HttpStatus;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -118,7 +119,23 @@ class SonarQubePluginResourceTest extends AbstractServerTest {
 	void getLastVersion() {
 		final var lastVersion = resource.getLastVersion();
 		Assertions.assertNotNull(lastVersion);
-		Assertions.assertTrue(lastVersion.compareTo("5.0") > 0);
+		Assertions.assertTrue(Integer.parseInt(StringUtils.substringBefore(lastVersion, ".")) >= 2026, lastVersion);
+	}
+
+	/**
+	 * SonarQube Server releases are prefixed by "sqs-", Community Build ones by "sqcb-", the oldest ones have no prefix.
+	 */
+	@Test
+	void getLastVersionPrefixed() {
+		httpServer.stubFor(get(urlEqualTo("/rest/api/2/project/SONAR/versions")).willReturn(aResponse().withBody("""
+				[{"name":"10.7","released":true,"releaseDate":"2026-09-27"},
+				{"name":"sqs-2026.6","released":true,"releaseDate":"2026-12-10"},
+				{"name":"sqs-2026.5.7","released":true,"releaseDate":"2026-12-12"},
+				{"name":"sqs-2026.7","released":false,"releaseDate":"2026-12-31"},
+				{"name":"sqcb-26.12","released":true,"releaseDate":"2026-12-13"}]""")));
+		httpServer.start();
+		resource.versionServer = "http://localhost:" + MOCK_PORT;
+		Assertions.assertEquals("2026.6", resource.getLastVersion());
 	}
 
 	@Test
